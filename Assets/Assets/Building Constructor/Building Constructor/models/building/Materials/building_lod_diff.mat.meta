@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e2894c2c45ab803468f0e90de36da764
+timeCreated: 1453631033
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_lod_diff.mat
+  uploadId: 397981

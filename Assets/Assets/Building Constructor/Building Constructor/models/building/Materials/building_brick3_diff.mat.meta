@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 3d2b44a06b5d8374396cb67e03bd33fd
+timeCreated: 1453630366
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_brick3_diff.mat
+  uploadId: 397981

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1bc1ad222aef15442ae96a081b0d0430
+timeCreated: 1453630365
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_concrete_diff.mat
+  uploadId: 397981

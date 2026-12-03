@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4da9c2dc771454d48a11643dea9ccd80
+timeCreated: 1453630365
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_door_diff.mat
+  uploadId: 397981

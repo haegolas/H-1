@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4174febfc4932d744ae6305f3a3f3835
+timeCreated: 1453631171
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/object/Materials/building_object_diff.mat
+  uploadId: 397981

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: af948c8bf7b9143419cc16f7c5530a80
+timeCreated: 1453630366
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_gray_diff.mat
+  uploadId: 397981

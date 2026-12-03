@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e587a6b0ad999f2429f1447bfc428068
+timeCreated: 1453630366
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 54469
+  packageName: Building Constructor
+  packageVersion: 1.0
+  assetPath: Assets/Building Constructor/Building Constructor/models/building/Materials/building_window_diff.mat
+  uploadId: 397981
