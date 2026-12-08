@@ -1,24 +1,18 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-
-
-
 public class Door : MonoBehaviour
 {
-
-
-    [System.Serializable]
+    [Serializable]
     public class DoorGet 
     {
-
         public GameObject Door;
         public int CloseValue;
         public int OpenValue;
         public bool isDoorOpen;
         public GameObject RotationOrigin;
-
 
     }
    
@@ -37,9 +31,6 @@ public class Door : MonoBehaviour
         {
             if (door.Door == gameObject)
             {
-                
-                   
-
                     if (door.isDoorOpen == false && !door_in_use)
                     {
                         
@@ -49,29 +40,19 @@ public class Door : MonoBehaviour
 
                         DoorStartUsing = StartCoroutine(OpenDoor(door.OpenValue, door.Door,door.RotationOrigin));
 
-
-
-
                     }
 
                     if (door.isDoorOpen == true && !door_in_use)
                     {
-                        
-
                         door_in_use = true;
                         
                         door.isDoorOpen = false;
                         DoorStartUsing = StartCoroutine(CloseDoor(door.CloseValue, door.Door,door.OpenValue,door.RotationOrigin));
                         
                     }
-                
-
             }
         }
     }
-
-
-
 
         public void ActionDoor()
         {
@@ -91,7 +72,7 @@ public class Door : MonoBehaviour
 
     
 
-    public Coroutine DoorStartUsing;
+    private Coroutine DoorStartUsing;
     
 
     public IEnumerator OpenDoor(int Angle,GameObject currentDoor,GameObject RotationOri)

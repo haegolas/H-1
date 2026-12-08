@@ -1,20 +1,19 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// (Cat_05의 걷기, 달리기, 점프, LateUpdate 회전 보정, 애니메이터 통합 코드)
 public class PlayerNewInput : MonoBehaviour
 {
     public InputActionAsset IAA;
     public Transform cameraTransform;
 
-    public float walkSpeed = 4.0f;    // 걷기 속도
-    public float runSpeed = 7.0f;     // 달리기 속도
-    public float jumpForce = 6.0f;    // 점프 힘
-    public float rotateSpeed = 10.0f; // 방향 전환 부드러움
+    public float walkSpeed = 4.0f;    
+    public float runSpeed = 7.0f;     
+    public float jumpForce = 6.0f;    
+    public float rotateSpeed = 10.0f; 
 
-    public string walkParamName = "IsWalking"; // 걷기 (Bool)
-    public string runParamName = "IsRunning";  // 달리기 (Bool)
-    public string jumpParamName = "Jump";      // 점프 (Trigger)
+    public string walkParamName = "IsWalking"; 
+    public string runParamName = "IsRunning";  
+    public string jumpParamName = "Jump";      
 
     InputActionMap player;
     InputAction move;
@@ -49,7 +48,6 @@ public class PlayerNewInput : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         anim = GetComponent<Animator>();
 
-        // 화면 떨림("두두두" 현상) 방지를 위한 물리 프레임 보간 설정
         if (rb != null)
         {
             rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -73,7 +71,6 @@ public class PlayerNewInput : MonoBehaviour
             cameraTransform = Camera.main.transform;
         }
 
-        // 1. 이동 및 달리기 입력 읽기
         isMovePressed = move != null && move.IsPressed();
         isRunPressed = sprint != null && sprint.IsPressed();
 
@@ -90,7 +87,6 @@ public class PlayerNewInput : MonoBehaviour
             SetBoolParam(runParamName, false);
         }
 
-        // 2. 점프 입력 감지 및 애니메이션 실행
         if (jump != null && jump.WasPressedThisFrame() && IsGrounded())
         {
             jumpRequested = true;
@@ -102,7 +98,6 @@ public class PlayerNewInput : MonoBehaviour
     {
         if (rb == null) return;
 
-        // 달리기 키를 누르면 runSpeed, 아니면 walkSpeed 적용
         if (isMovePressed)
         {
             float currentSpeed = isRunPressed ? runSpeed : walkSpeed;
@@ -156,7 +151,6 @@ public class PlayerNewInput : MonoBehaviour
         return (camForward * input.y + camRight * input.x).normalized;
     }
 
-    // Animator에 해당 Bool 파라미터가 있을 때만 안전하게 실행
     void SetBoolParam(string paramName, bool value)
     {
         if (anim == null || string.IsNullOrEmpty(paramName)) return;
@@ -171,7 +165,6 @@ public class PlayerNewInput : MonoBehaviour
         }
     }
 
-    // Animator에 해당 Trigger 파라미터가 있을 때만 안전하게 실행
     void SetTriggerParam(string paramName)
     {
         if (anim == null || string.IsNullOrEmpty(paramName)) return;

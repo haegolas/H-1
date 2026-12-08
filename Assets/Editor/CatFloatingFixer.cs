@@ -106,16 +106,15 @@ public static class CatFloatingFixer
 
             if (cap != null)
             {
-                cap.direction = 2; // Z축 (고양이 앞뒤 방향)
+                cap.direction = 2;
                 cap.radius = 0.12f;
                 cap.height = 0.50f;
-                cap.center = new Vector3(0f, 0.12f, 0f); // center.y == radius -> 하단이 발바닥(Y=0)에 일치
+                cap.center = new Vector3(0f, 0.12f, 0f);
                 EditorUtility.SetDirty(cap);
             }
 
             Physics.SyncTransforms();
 
-            // 바닥 높이에 맞춰 고양이 Y 좌표 스냅
             float scaleY = Mathf.Max(0.1f, go.transform.lossyScale.y);
             Vector3 rayOrigin = go.transform.position + Vector3.up * (1.0f * scaleY);
             RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, 5.0f * scaleY, ~0, QueryTriggerInteraction.Ignore);
@@ -152,11 +151,10 @@ public static class CatFloatingFixer
         if (fixedConvexCount > 0 || fixedCatCount > 0)
         {
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-            Debug.Log($"[CatFloatingFixer] 고양이 공중부양 수정 완료: 정적 MeshCollider Convex 해제 {fixedConvexCount}개, 플레이어 콜라이더/물리 보정 {fixedCatCount}개. (Ctrl+S로 씬을 저장해 주세요)");
         }
         else if (logWhenUnchanged)
         {
-            Debug.Log("[CatFloatingFixer] 이미 모든 설정이 정상적으로 적용되어 있습니다.");
+            
         }
     }
 }
