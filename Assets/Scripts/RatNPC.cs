@@ -1,19 +1,28 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class RatNPC : MonoBehaviour
 {
     public static bool isRatCaughtInSession = false;
-
+    public static HashSet<string> caughtSwarmRatIDs = new HashSet<string>();
+    public static string assignedSwarmKeyHolderID = "";
+    static bool hasAssignedSwarmKey = false;
+    public string ratID = "";
+    public bool isSwarmRat = false;
     public GameObject catTarget;
     public GameObject catchEffectPrefab;
     public GameObject keyPrefab;
-
     public float walkForce = 5f;
     public float runForce = 12f;
     public float warnDistance = 10f;
     public float fleeDistance = 5f;
     public float wallCheckDistance = 1.5f;
     public float turnCooldown = 0.8f;
+    public string catchDialogueID = "RatCaught";
+    public string droppedKeyDialogueID = "KeyAcquired";
+    public string droppedKeyQuestMessage = "잠긴 문 앞에서 [E] 키를 눌러 탈출하세요!";
+    public bool showDoorArrowAfterCatch = true;
+    public string noKeyDialogueID = "RatNoKey";
 
     Rigidbody rb;
     Animator anim;
@@ -22,6 +31,21 @@ public class RatNPC : MonoBehaviour
 
     Vector3 avoidDir;
     float avoidTimer = 0f;
+
+    public static void ResetSwarmState()
+    {
+        caughtSwarmRatIDs.Clear();
+        assignedSwarmKeyHolderID = "";
+        hasAssignedSwarmKey = false;
+    }
+
+    void Awake()
+    {
+        if (string.IsNullOrEmpty(ratID))
+        {
+            ratID = gameObject.name;
+        }
+    }
 
     void Start()
     {
@@ -33,7 +57,56 @@ public class RatNPC : MonoBehaviour
             catTarget = GameObject.FindWithTag("Player");
         }
 
+        if (isSwarmRat && !hasAssignedSwarmKey)
+        {
+            AssignRandomKeyHolderInSwarm();
+        }
+
+        if (isSwarmRat)
+        {
+            ApplySwarmKeyHolderRole();
+        }
+
         InvokeRepeating("PlaySniff", 1f, 3f);
+    }
+
+    static void AssignRandomKeyHolderInSwarm()
+    {
+        hasAssignedSwarmKey = true;
+
+        RatNPC[] allRats = FindObjectsByType<RatNPC>();
+        List<RatNPC> swarmRats = new List<RatNPC>();
+
+        foreach (RatNPC rat in allRats)
+        {
+            if (rat != null && rat.isSwarmRat)
+            {
+                swarmRats.Add(rat);
+            }
+        }
+
+        if (swarmRats.Count > 0)
+        {
+            int randomIndex = Random.Range(0, swarmRats.Count);
+            assignedSwarmKeyHolderID = swarmRats[randomIndex].ratID;
+        }
+    }
+
+    public void ApplySwarmKeyHolderRole()
+    {
+        if (!isSwarmRat) return;
+
+        if (ratID == assignedSwarmKeyHolderID)
+        {
+            catchDialogueID = "FinalRatCaught";
+            droppedKeyDialogueID = "FinalKeyAcquired";
+            droppedKeyQuestMessage = "마지막 탈출 열쇠를 얻었다! 탈출구 앞에서 [E] 키를 누르세요!";
+            showDoorArrowAfterCatch = false;
+        }
+        else
+        {
+            keyPrefab = null;
+        }
     }
 
     void Update()
@@ -147,8 +220,19 @@ public class RatNPC : MonoBehaviour
         if (isCaught == true) return;
 
         isCaught = true;
-        isRatCaughtInSession = true;
         CancelInvoke("PlaySniff");
+
+        if (isSwarmRat)
+        {
+            if (!string.IsNullOrEmpty(ratID))
+            {
+                caughtSwarmRatIDs.Add(ratID);
+            }
+        }
+        else
+        {
+            isRatCaughtInSession = true;
+        }
 
         if (rb != null)
         {
@@ -168,12 +252,27 @@ public class RatNPC : MonoBehaviour
 
         if (keyPrefab != null)
         {
-            Instantiate(keyPrefab, transform.position + Vector3.up * 0.3f, Quaternion.identity);
-        }
+            GameObject keyObj = Instantiate(keyPrefab, transform.position + Vector3.up * 0.3f, Quaternion.identity);
+            KeyItem keyItem = keyObj.GetComponent<KeyItem>();
+            if (keyItem != null)
+            {
+                keyItem.keyID = isSwarmRat ? "FinalExitKey" : (ratID + "_Key");
+                keyItem.customDialogueID = droppedKeyDialogueID;
+                keyItem.customQuestMessage = droppedKeyQuestMessage;
+                keyItem.showDoorArrow = showDoorArrowAfterCatch;
+            }
 
-        if (CatMiniHUDController.instance != null)
+            if (CatMiniHUDController.instance != null)
+            {
+                CatMiniHUDController.instance.OnRatCaught(catchDialogueID, showDoorArrowAfterCatch);
+            }
+        }
+        else
         {
-            CatMiniHUDController.instance.OnRatCaught();
+            if (SubtitleManager.instance != null && !string.IsNullOrEmpty(noKeyDialogueID))
+            {
+                SubtitleManager.instance.PlayDialogueByID(noKeyDialogueID);
+            }
         }
 
         Destroy(gameObject, 1.0f);

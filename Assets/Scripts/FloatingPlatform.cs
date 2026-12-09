@@ -2,12 +2,16 @@ using UnityEngine;
 
 public class FloatingPlatform : MonoBehaviour
 {
-    public bool moveVertical = true;
+    public bool moveVertical = false;
     public bool moveForwardBackward = false;
-
     public float moveDistance = 4.5f;
+
+    public bool moveCircular = true;
+    public bool circularVertical = false;
+    public float circleRadius = 3.0f;
+
     public float floatSpeed = 1f;
-    public float startPhaseOffset = 0f;
+    public float startPhaseOffset = 0f; // 여러 발판을 배치할 때 각도(라디안) 차이용
 
     Vector3 startPos;
     Vector3 lastPos;
@@ -34,18 +38,36 @@ public class FloatingPlatform : MonoBehaviour
 
     void FixedUpdate()
     {
-        float wave = Mathf.Sin((Time.time * floatSpeed) + startPhaseOffset) * moveDistance;
-
+        float angle = (Time.time * floatSpeed) + startPhaseOffset;
         Vector3 targetPos = startPos;
 
-        if (moveVertical)
+        if (moveCircular)
         {
-            targetPos += Vector3.up * wave;
+            float offsetA = Mathf.Cos(angle) * circleRadius;
+            float offsetB = Mathf.Sin(angle) * circleRadius;
+            
+            if (circularVertical)
+            {
+                targetPos += (transform.forward * offsetA) + (Vector3.up * offsetB);
+            }
+            else
+            {
+                targetPos += (transform.right * offsetA) + (transform.forward * offsetB);
+            }
         }
-
-        if (moveForwardBackward)
+        else
         {
-            targetPos += transform.forward * wave;
+            float wave = Mathf.Sin(angle) * moveDistance;
+
+            if (moveVertical)
+            {
+                targetPos += Vector3.up * wave;
+            }
+
+            if (moveForwardBackward)
+            {
+                targetPos += transform.forward * wave;
+            }
         }
 
         Vector3 deltaMove = targetPos - lastPos;
@@ -53,6 +75,7 @@ public class FloatingPlatform : MonoBehaviour
 
         rb.MovePosition(targetPos);
 
+        // 고양이가 발판의 수평 이동량(X, Z)을 발판과 동일한 보간 주기로 따라가도록 동기화
         Vector3 horizontalDelta = new Vector3(deltaMove.x, 0f, deltaMove.z);
         if (passengerTransform != null && horizontalDelta.sqrMagnitude > 0f)
         {
@@ -62,7 +85,7 @@ public class FloatingPlatform : MonoBehaviour
             }
             else if (passengerRb != null)
             {
-                passengerRb.position += horizontalDelta;
+                passengerRb.MovePosition(passengerRb.position + horizontalDelta);
             }
             else
             {

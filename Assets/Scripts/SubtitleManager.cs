@@ -1,4 +1,7 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Xml;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
@@ -7,31 +10,66 @@ public class SubtitleManager : MonoBehaviour
 {
     public static SubtitleManager instance;
     public static bool isSubtitleActive = false;
+    public static TargetArrowIndicator.ArrowStage nextArrowStage = TargetArrowIndicator.ArrowStage.Rat;
 
     PanelRenderer renderer;
     VisualElement root;
     VisualElement subtitleBox;
     Label subtitleLabel;
 
-    [TextArea(2, 4)]
-    public string[] introMessages = new string[]
-    {
-        "어두운 폐공장에 갇혀버렸다...",
-        "[WASD]로 이동하고 [Space]로 점프할 수 있다.",
-        "주변을 돌아다니는 쥐를 [좌클릭]으로 잡아 열쇠를 찾아보자!"
-    };
+    public string xmlFileName = "Dialogues";
+
+    Dictionary<string, string[]> dialogueDict = new Dictionary<string, string[]>();
 
     public float typingSpeed = 0.04f;
     public float displayDuration = 2.5f;
 
     Coroutine currentRoutine;
     bool skipRequested = false;
+    Action onDialogueCompleteCallback;
 
     void Awake()
     {
         instance = this;
         isSubtitleActive = false;
+        nextArrowStage = TargetArrowIndicator.ArrowStage.Rat;
         TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.None;
+        LoadDialoguesFromXML();
+    }
+
+    void LoadDialoguesFromXML()
+    {
+        dialogueDict.Clear();
+
+        TextAsset xmlAsset = Resources.Load<TextAsset>(xmlFileName);
+        if (xmlAsset == null)
+        {
+            return;
+        }
+
+        XmlDocument xmlDoc = new XmlDocument();
+        xmlDoc.LoadXml(xmlAsset.text);
+
+        XmlNodeList dialogueNodes = xmlDoc.SelectNodes("/Dialogues/Dialogue");
+        if (dialogueNodes == null) return;
+
+        foreach (XmlNode node in dialogueNodes)
+        {
+            string id = node.Attributes?["id"]?.Value;
+            if (string.IsNullOrEmpty(id)) continue;
+
+            XmlNodeList lineNodes = node.SelectNodes("Line");
+            List<string> lines = new List<string>();
+            if (lineNodes != null)
+            {
+                foreach (XmlNode lineNode in lineNodes)
+                {
+                    lines.Add(lineNode.InnerText.Trim());
+                }
+            }
+
+            dialogueDict[id] = lines.ToArray();
+        }
     }
 
     void OnEnable()
@@ -107,7 +145,24 @@ public class SubtitleManager : MonoBehaviour
         }
     }
 
+    public void PlayDialogueByID(string dialogueID, Action onComplete = null)
+    {
+        if (!dialogueDict.TryGetValue(dialogueID, out string[] lines))
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        PlaySubtitles(lines, onComplete);
+    }
+
     public void PlayIntroSubtitles()
+    {
+        nextArrowStage = TargetArrowIndicator.ArrowStage.Rat;
+        PlayDialogueByID("Intro");
+    }
+
+    public void PlaySubtitles(string[] messages, Action onComplete = null)
     {
         TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.None;
 
@@ -116,8 +171,9 @@ public class SubtitleManager : MonoBehaviour
             CatMiniHUDController.instance.SetQuestVisible(false);
         }
 
-        if (currentRoutine != null) StopCoroutine(currentRoutine);
-        currentRoutine = StartCoroutine(PlaySequenceRoutine(introMessages));
+        StopAllCoroutines();
+        onDialogueCompleteCallback = onComplete;
+        currentRoutine = StartCoroutine(PlaySequenceRoutine(messages));
     }
 
     public void ShowSingleSubtitle(string message, float duration = 2.5f)
@@ -129,7 +185,8 @@ public class SubtitleManager : MonoBehaviour
             CatMiniHUDController.instance.SetQuestVisible(false);
         }
 
-        if (currentRoutine != null) StopCoroutine(currentRoutine);
+        StopAllCoroutines();
+        onDialogueCompleteCallback = null;
         currentRoutine = StartCoroutine(PlaySingleRoutine(message, duration));
     }
 
@@ -165,11 +222,18 @@ public class SubtitleManager : MonoBehaviour
         CatAttack.attackBlockTimer = 0.25f;
         currentRoutine = null;
 
-        TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.Rat;
+        TargetArrowIndicator.currentStage = nextArrowStage;
 
         if (CatMiniHUDController.instance != null)
         {
             CatMiniHUDController.instance.SetQuestVisible(true);
+        }
+
+        if (onDialogueCompleteCallback != null)
+        {
+            Action callback = onDialogueCompleteCallback;
+            onDialogueCompleteCallback = null;
+            callback.Invoke();
         }
     }
 

@@ -55,7 +55,7 @@ public class TargetArrowIndicator : MonoBehaviour
         mr.material = redMat;
 
         arrowObj.transform.localScale = Vector3.one * arrowScale;
-        arrowObj.SetActive(currentStage == showAtStage); 
+        arrowObj.SetActive(currentStage == showAtStage);
     }
 
     void LateUpdate()

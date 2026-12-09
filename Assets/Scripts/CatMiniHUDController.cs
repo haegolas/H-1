@@ -98,6 +98,13 @@ public class CatMiniHUDController : MonoBehaviour
         }
     }
 
+    public void SetQuestMessage(string newMessage)
+    {
+        currentQuestMessage = newMessage;
+        if (questLabel != null) questLabel.text = currentQuestMessage;
+        TitleCanvasManager.currentQuestMessage = newMessage;
+    }
+
     void CreateDragGhostIcon()
     {
         dragGhostIcon = new VisualElement();
@@ -243,21 +250,31 @@ public class CatMiniHUDController : MonoBehaviour
         }
     }
 
-    public void OnRatCaught()
+    public void OnRatCaught(string dialogueID = "RatCaught", bool showDoorArrow = true)
     {
-        currentQuestMessage = "떨어진 열쇠 앞에서 [E] 키를 눌러 주우세요!";
-        if (questLabel != null) questLabel.text = currentQuestMessage;
+        SetQuestMessage("떨어진 열쇠 앞에서 [E] 키를 눌러 주우세요!");
+        SubtitleManager.nextArrowStage = showDoorArrow
+            ? TargetArrowIndicator.ArrowStage.Door
+            : TargetArrowIndicator.ArrowStage.None;
 
-        TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.Door;
+        if (SubtitleManager.instance != null && !string.IsNullOrEmpty(dialogueID))
+        {
+            SubtitleManager.instance.PlayDialogueByID(dialogueID);
+        }
     }
 
-    public void OnKeyAcquired()
+    public void OnKeyAcquired(string dialogueID = "KeyAcquired", string customQuest = "잠긴 문 앞에서 [E] 키를 눌러 탈출하세요!", bool showDoorArrow = true)
     {
-        currentQuestMessage = "잠긴 문 앞에서 [E] 키를 눌러 탈출하세요!";
-        if (questLabel != null) questLabel.text = currentQuestMessage;
-
+        SetQuestMessage(customQuest);
         AddItem("공장 열쇠", keyIconSprite);
-        TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.Door;
+        SubtitleManager.nextArrowStage = showDoorArrow
+            ? TargetArrowIndicator.ArrowStage.Door
+            : TargetArrowIndicator.ArrowStage.None;
+
+        if (SubtitleManager.instance != null && !string.IsNullOrEmpty(dialogueID))
+        {
+            SubtitleManager.instance.PlayDialogueByID(dialogueID);
+        }
     }
 
     public void OnKeyUsed()
@@ -265,11 +282,10 @@ public class CatMiniHUDController : MonoBehaviour
         RemoveItem("공장 열쇠");
     }
 
-    public void OnDoorOpened()
+    public void OnDoorOpened(string nextQuest = "문밖으로 나가 다음 열쇠와 탈출구를 찾으세요!")
     {
-        currentQuestMessage = "과제 완료! 잠긴 문이 열렸습니다.";
-        if (questLabel != null) questLabel.text = currentQuestMessage;
-
+        SetQuestMessage(nextQuest);
+        SubtitleManager.nextArrowStage = TargetArrowIndicator.ArrowStage.None;
         TargetArrowIndicator.currentStage = TargetArrowIndicator.ArrowStage.None;
     }
 }
